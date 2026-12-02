@@ -60,7 +60,9 @@ Jalankan dari folder proyek agar `data/data.csv` dan `assets/` terbaca.
 
 ## Gimmick
 
-Jika seluruh teks yang dicari sama dengan kata pemicu, gambar/video langsung tampil di area kosong GUI:
+Jika seluruh teks yang dicari sama dengan kata pemicu, gambar/video langsung tampil di area kosong GUI.
+Di mode **Paser ke Indonesia**, gimmick juga muncul jika arti Indonesia dari kata Paser yang diketik adalah kata pemicu
+(mis. `using` = kucing, `bungang` / `oal` = bodoh). Kata pemicu:
 `abu`, `bodoh`, `bohong`, `bungkam`, `buruk`, `kucing`, `terimakasih` / `terima kasih`.
 
 - Gambar: `.jpg .jpeg .png .bmp .gif`.
