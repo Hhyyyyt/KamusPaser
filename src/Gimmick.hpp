@@ -48,31 +48,37 @@ public:
         return tree_.size() > 0;
     }
 
-    // Jika teks persis sama dengan kata pemicu, buka filenya.
-    void jalankan(const std::string &teks) const {
+    // Path file gimmick untuk teks ini ("" jika bukan kata pemicu).
+    // Dipakai GUI untuk menampilkan gambar/video langsung di dalam jendela.
+    std::string file(const std::string &teks) const {
         const RBNode *n = tree_.find(normalisasi(teks));
-        if (!n) return;
-        buka(n->values[0]);
+        return n ? n->values[0] : "";
+    }
+
+    // Jika teks persis sama dengan kata pemicu, buka filenya (dipakai versi CLI).
+    // Return: pesan status ("" jika bukan kata pemicu). Pesan ikut dicetak ke
+    // terminal bila cetak = true (dipakai versi CLI); versi GUI memakai cetak = false.
+    std::string jalankan(const std::string &teks, bool cetak = true) const {
+        const RBNode *n = tree_.find(normalisasi(teks));
+        if (!n) return "";
+        std::string pesan = buka(n->values[0]);
+        if (cetak) std::cout << "  [gimmick] " << pesan << "\n";
+        return pesan;
     }
 
 private:
     RedBlackTree tree_;
 
-    static void buka(const std::string &file) {
+    static std::string buka(const std::string &file) {
         std::ifstream cek(file, std::ios::binary);
-        if (!cek) {
-            std::cout << "  [gimmick] file tidak ditemukan: " << file << "\n";
-            return;
-        }
-        std::cout << "  [gimmick] membuka " << file << "\n";
+        if (!cek) return "file tidak ditemukan: " + file;
 
 #if defined(_WIN32)
         // Native Windows (MSYS2 UCRT64 / MinGW): panggil API Windows langsung.
         std::string w = file;
         for (char &c : w) if (c == '/') c = '\\';
         HINSTANCE r = ShellExecuteA(nullptr, "open", w.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
-        if (reinterpret_cast<INT_PTR>(r) <= 32)
-            std::cout << "  [gimmick] gagal membuka file, buka manual: " << file << "\n";
+        if (reinterpret_cast<INT_PTR>(r) <= 32) return "gagal membuka file, buka manual: " + file;
 #else
         int ret;
 #if defined(__CYGWIN__) || defined(__MSYS__)
@@ -85,9 +91,9 @@ private:
         std::string cmd = "xdg-open \"" + file + "\" >/dev/null 2>&1 &";
 #endif
         ret = std::system(cmd.c_str());
-        if (ret != 0)
-            std::cout << "  [gimmick] gagal membuka file, buka manual: " << file << "\n";
+        if (ret != 0) return "gagal membuka file, buka manual: " + file;
 #endif
+        return "membuka " + file;
     }
 };
 
