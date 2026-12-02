@@ -3,63 +3,75 @@
 Tugas Besar Struktur Data: kamus dua arah Indonesia <-> Bahasa Paser (Kalimantan Timur)
 berbasis **Red-Black Tree**, berjalan di terminal (MSYS2).
 
+## Tampilan (GUI)
+
+Aplikasi berjalan sebagai jendela GUI memakai **Dear ImGui + GLFW + OpenGL3**
+dengan tema terang bernuansa kertas & hutan (krem, hijau hutan, terakota) dan font **Poppins**. Isi jendela:
+
+- tombol pilihan mode: **Indonesia ke Paser** / **Paser ke Indonesia**
+- kotak input + tombol **Cari** (atau tekan Enter)
+- kartu hasil: padanan kata, terjemahan kalimat, catatan padanan lain, dan saran kata mirip
+- **area kosong di bawah kartu hasil** dipakai untuk gimmick: gambar/video tampil langsung di dalam GUI
+  (tidak membuka aplikasi lain). Tombol **Tutup** menyembunyikannya.
+
+Kata yang persis ada di kamus menampilkan semua padanannya; teks lain diterjemahkan per kata/frasa.
+Fitur terminal lain (prefix search, tampil pohon, statistik) hanya ada di versi CLI (`make cli`).
+
 ## Struktur proyek
 
 ```
 KamusPaser/
-├── data/data.csv          # dataset: kolom indonesia,paser (satu pasangan per baris)
+├── data/data.csv          # dataset: kolom indonesia,paser
 ├── data/gimmick.csv       # kata pemicu easter egg -> file di assets/
-├── assets/                # gambar & video gimmick
+├── assets/                # gambar, video (.mpg + .wav), dan font gimmick/UI
+│   └── fonts/             # Poppins (OFL)
 ├── src/
-│   ├── RedBlackTree.hpp   # Red-Black Tree (insert, find, prefix search, validasi, cetak pohon)
-│   ├── Kamus.hpp          # muat CSV, tambah kata, mesin terjemah
-│   ├── Gimmick.hpp        # easter egg (membuka gambar/video)
-│   └── main.cpp           # menu interaktif
+│   ├── RedBlackTree.hpp   # Red-Black Tree
+│   ├── Kamus.hpp          # muat CSV, mesin terjemah
+│   ├── Gimmick.hpp        # easter egg: kata pemicu -> file (RB-Tree)
+│   ├── Media.hpp          # penampil gambar/video di dalam GUI
+│   ├── vendor/            # stb_image.h (gambar), pl_mpeg.h (video MPEG-1)
+│   ├── main.cpp           # GUI (ImGui)
+│   └── main_cli.cpp       # versi terminal lama
+├── third_party/imgui/     # diunduh otomatis oleh make (butuh git)
 ├── Makefile
 └── README.md
 ```
 
 ## Cara menjalankan di MSYS2
 
-1. Pasang compiler (sekali saja). Di shell **MSYS2 UCRT64**:
+1. Pasang paket (sekali saja). Di shell **MSYS2 UCRT64**:
    ```bash
-   pacman -S --needed mingw-w64-ucrt-x86_64-gcc make
+   pacman -S --needed mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-glfw make git
    ```
-   (Jika memakai shell **MSYS** biasa: `pacman -S --needed gcc make`)
 
-2. Masuk ke folder proyek. Drive `C:` ada di `/c/`:
+2. Masuk ke folder proyek (drive `C:` ada di `/c/`):
    ```bash
    cd /c/Users/NAMA_ANDA/Downloads/KamusPaser
    ```
 
-3. Kompilasi dan jalankan:
+3. Kompilasi dan jalankan (ImGui diunduh otomatis saat pertama kali, butuh internet):
    ```bash
    make run
    ```
-   Tanpa `make`:
-   ```bash
-   g++ -std=c++17 -O2 -o kamus src/main.cpp
-   ./kamus
-   ```
+   Versi terminal lama: `make cli`.
 
-Jalankan dari folder proyek agar `data/data.csv` terbaca. Path lain bisa diberikan: `./kamus path/ke/data.csv`.
-
-## Fitur
-
-| Menu | Fungsi |
-|------|--------|
-| 1 | Terjemahkan teks/kalimat. Frasa terpanjang dicocokkan dulu (mis. `telapak tangan`, `di mana`). Kata yang tidak ada ditandai `[kata]`. |
-| 2 | Cari kata beserta semua padanannya, dengan saran jika tidak ketemu. |
-| 3 | Cari kata berawalan tertentu (prefix search). |
-| 4 | Ganti arah: Indonesia -> Paser atau Paser -> Indonesia. |
-| 5 | Tampilkan struktur pohon (`[R]` merah, `[B]` hitam). |
-| 6 | Statistik: jumlah kata, tinggi pohon, validasi sifat Red-Black. |
+Jalankan dari folder proyek agar `data/data.csv` dan `assets/` terbaca.
 
 ## Gimmick
 
-Di menu 1, jika seluruh teks yang diketik sama dengan kata pemicu, file terkait dibuka dengan aplikasi bawaan Windows:
-`abu`, `bodoh`, `bohong`, `bungkam`, `buruk`, `terimakasih` / `terima kasih`.
-Tambah gimmick baru dengan menaruh file di `assets/` lalu menambah baris `kata,assets/namafile` di `data/gimmick.csv`.
+Jika seluruh teks yang dicari sama dengan kata pemicu, gambar/video langsung tampil di area kosong GUI:
+`abu`, `bodoh`, `bohong`, `bungkam`, `buruk`, `kucing`, `terimakasih` / `terima kasih`.
+
+- Gambar: `.jpg .jpeg .png .bmp .gif`.
+- Video: harus **MPEG-1 (.mpg)** karena didekode langsung di dalam program. Konversi dari mp4 dengan ffmpeg:
+  ```bash
+  ffmpeg -i input.mp4 -an -vf scale=640:-2 -c:v mpeg1video -b:v 1200k -f mpeg assets/nama.mpg
+  ffmpeg -i input.mp4 -vn -ac 2 -ar 22050 assets/nama.wav   # suara (opsional)
+  ```
+- Suara: file `.wav` dengan nama sama di folder yang sama (mis. `thankyou.mpg` + `thankyou.wav`), aktif di Windows.
+- Tambah gimmick baru: taruh file di `assets/` lalu tambah baris `kata,assets/namafile` di `data/gimmick.csv`.
+- Versi CLI (`make cli`) tetap membuka file dengan aplikasi bawaan sistem.
 
 ## Struktur data
 
