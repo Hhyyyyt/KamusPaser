@@ -1,16 +1,11 @@
-// Kamus Indonesia <-> Paser (GUI)
-// Tampilan: Dear ImGui + GLFW + OpenGL3.
-// Versi terminal masih ada di src/main_cli.cpp (build dengan `make cli`).
-
 #include <algorithm>
 #include <cstdio>
 #include <string>
 #include <vector>
 
-// Gimmick.hpp (windows.h) harus di-include SEBELUM GLFW/GL.
 #include "Gimmick.hpp"
 #include "Kamus.hpp"
-#include "Media.hpp" // gambar & video gimmick yang tampil di dalam jendela
+#include "Media.hpp"
 
 #include "imgui.h"
 #include "imgui_impl_glfw.h"
@@ -18,7 +13,6 @@
 
 namespace {
 
-// Palet "kertas & hutan": krem hangat, hijau hutan, terakota.
 const ImVec4 WARNA_BG = ImVec4(0.965f, 0.945f, 0.900f, 1.0f);
 const ImVec4 WARNA_KARTU = ImVec4(1.000f, 0.992f, 0.972f, 1.0f);
 const ImVec4 WARNA_GARIS = ImVec4(0.850f, 0.800f, 0.710f, 1.0f);
@@ -46,8 +40,6 @@ std::string gabung(const std::vector<std::string> &v) {
     }
     return s;
 }
-
-// Proses satu pencarian -> daftar baris yang ditampilkan di area hasil.
 std::vector<Baris> cari(const Kamus &kamus, Arah arah, const std::string &input) {
     std::vector<Baris> out;
     std::string kunci = normalisasi(input);
@@ -60,11 +52,11 @@ std::vector<Baris> cari(const Kamus &kamus, Arah arah, const std::string &input)
     const RBNode *node = pohon.find(kunci);
 
     if (node) {
-        // Kata/frasa persis ada di kamus: tampilkan semua padanannya.
+
         out.push_back({WARNA_HIJAU, std::string("Hasil (") + namaArah(arah) + "):"});
         out.push_back({WARNA_TEKS, node->key + "  ->  " + gabung(node->values)});
     } else {
-        // Bisa kalimat: terjemahkan per kata/frasa.
+
         HasilTerjemah h = kamus.terjemah(input, arah);
         out.push_back({WARNA_HIJAU, std::string("Terjemahan (") + namaArah(arah) + "):"});
         out.push_back({WARNA_TEKS, trim(h.teks)});
@@ -73,7 +65,7 @@ std::vector<Baris> cari(const Kamus &kamus, Arah arah, const std::string &input)
         if (h.tidakDitemukan > 0) {
             out.push_back({WARNA_ERROR, "(" + std::to_string(h.tidakDitemukan) +
                                             " kata tidak ada di kamus, ditandai [ ])"});
-            // Saran untuk satu kata yang tidak ketemu.
+
             if (kunci.find(' ') == std::string::npos) {
                 size_t panjang = std::min<size_t>(2, kunci.size());
                 std::vector<const RBNode *> mirip = pohon.prefixSearch(kunci.substr(0, panjang), 5);
@@ -126,7 +118,6 @@ void terapkanTema() {
     c[ImGuiCol_ScrollbarGrab] = WARNA_GARIS;
 }
 
-// Tombol pilihan arah: aktif = hijau penuh, tidak aktif = kartu berbingkai.
 bool tombolMode(const char *label, bool aktif, float lebar) {
     ImGui::PushStyleColor(ImGuiCol_Button, aktif ? WARNA_HIJAU : WARNA_KARTU);
     ImGui::PushStyleColor(ImGuiCol_ButtonHovered, aktif ? WARNA_HIJAU : ImVec4(0.93f, 0.96f, 0.93f, 1.0f));
@@ -138,7 +129,6 @@ bool tombolMode(const char *label, bool aktif, float lebar) {
     return klik;
 }
 
-// Gambar/video di tengah area, diskalakan muat tanpa merusak rasio.
 void gambarMedia(const MediaView &media, ImVec2 area) {
     float w = static_cast<float>(media.lebar()), h = static_cast<float>(media.tinggi());
     if (w <= 0 || h <= 0 || area.x < 20 || area.y < 20) return;
@@ -155,10 +145,10 @@ void gambarMedia(const MediaView &media, ImVec2 area) {
     ImGui::Dummy(area);
 }
 
-} // namespace
+}
 
 int main() {
-    // ---------- muat data ----------
+
     Kamus kamus;
     bool dataOk = false;
     for (const char *p : {"data/data.csv", "../data/data.csv", "data.csv"}) {
@@ -172,7 +162,6 @@ int main() {
     for (const char *p : {"data/gimmick.csv", "../data/gimmick.csv", "gimmick.csv"})
         if (gimmick.muat(p)) break;
 
-    // ---------- jendela ----------
     if (!glfwInit()) {
         std::fprintf(stderr, "Gagal menginisialisasi GLFW.\n");
         return 1;
@@ -194,10 +183,8 @@ int main() {
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGuiIO &io = ImGui::GetIO();
-    io.IniFilename = nullptr; // jangan buat imgui.ini
+    io.IniFilename = nullptr;
     terapkanTema();
-
-    // Font Poppins (disimpan di assets/fonts). Jika tidak ketemu, pakai font bawaan ImGui.
     auto muatFont = [&](const char *nama, float ukuran) -> ImFont * {
         for (const char *dir : {"assets/fonts/", "../assets/fonts/", "fonts/"}) {
             ImFont *f = io.Fonts->AddFontFromFileTTF((std::string(dir) + nama).c_str(), ukuran);
@@ -216,12 +203,11 @@ int main() {
     ImGui_ImplGlfw_InitForOpenGL(window, true);
     ImGui_ImplOpenGL3_Init(glslVersion);
 
-    // ---------- state UI ----------
-    int mode = 0; // 0 = Indonesia -> Paser, 1 = Paser -> Indonesia
+    int mode = 0;
     int modeLama = mode;
     char buf[256] = "";
     std::vector<Baris> hasil;
-    MediaView media; // gimmick: gambar/video yang tampil di area kosong
+    MediaView media; 
 
     while (!glfwWindowShouldClose(window)) {
         glfwPollEvents();
@@ -232,7 +218,6 @@ int main() {
 
         media.update(io.DeltaTime);
 
-        // Satu jendela ImGui tanpa judul yang memenuhi jendela OS.
         ImGuiViewport *vp = ImGui::GetMainViewport();
         ImGui::SetNextWindowPos(vp->Pos);
         ImGui::SetNextWindowSize(vp->Size);
@@ -241,14 +226,13 @@ int main() {
                          ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoSavedSettings |
                          ImGuiWindowFlags_NoScrollbar);
 
-        // ---------- kepala ----------
+  
         ImGui::PushFont(fontJudul);
         ImGui::TextColored(WARNA_HIJAU, "Kamus Paser");
         ImGui::PopFont();
         ImGui::TextColored(WARNA_REDUP, "Indonesia dan Bahasa Paser, Kalimantan Timur");
         ImGui::Spacing();
 
-        // ---------- pilih arah ----------
         float lebarPenuh = ImGui::GetContentRegionAvail().x;
         float lebarMode = (lebarPenuh - ImGui::GetStyle().ItemSpacing.x) * 0.5f;
         ImGui::PushFont(fontTebal);
@@ -256,18 +240,17 @@ int main() {
         ImGui::SameLine();
         if (tombolMode("Paser ke Indonesia", mode == 1, lebarMode)) mode = 1;
         ImGui::PopFont();
-        if (mode != modeLama) { // ganti arah: hasil lama tidak relevan lagi
+        if (mode != modeLama) { 
             modeLama = mode;
             hasil.clear();
             media.tutup();
         }
 
-        // ---------- kotak cari ----------
         const float lebarTombol = 120.0f;
         ImGui::SetNextItemWidth(lebarPenuh - lebarTombol - ImGui::GetStyle().ItemSpacing.x);
         bool enter = ImGui::InputTextWithHint("##kata", "Ketik kata yang ingin dicari...", buf, sizeof(buf),
                                               ImGuiInputTextFlags_EnterReturnsTrue);
-        if (enter || ImGui::IsWindowAppearing()) ImGui::SetKeyboardFocusHere(-1); // fokus tetap di kotak input
+        if (enter || ImGui::IsWindowAppearing()) ImGui::SetKeyboardFocusHere(-1); 
         ImGui::SameLine();
         ImGui::PushFont(fontTebal);
         ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
@@ -281,8 +264,7 @@ int main() {
             Arah arah = (mode == 0) ? Arah::INDONESIA_PASER : Arah::PASER_INDONESIA;
             hasil = cari(kamus, arah, buf);
 
-            // Gimmick: tampil langsung di bawah, bukan membuka aplikasi lain.
-            std::string fileGimmick = gimmick.file(kamus, arah, buf); // berlaku di kedua arah
+            std::string fileGimmick = gimmick.file(kamus, arah, buf);
             media.tutup();
             if (!fileGimmick.empty()) {
                 std::string err = media.buka(fileGimmick);
@@ -290,7 +272,6 @@ int main() {
             }
         }
 
-        // ---------- kartu hasil ----------
         if (!dataOk) {
             ImGui::TextColored(WARNA_ERROR, "Gagal membaca data/data.csv.");
             ImGui::TextWrapped("Jalankan program dari folder proyek (cd ke folder KamusPaser, lalu ./kamus).");
@@ -310,7 +291,6 @@ int main() {
             ImGui::EndChild();
         }
 
-        // ---------- area kosong: tempat gimmick tampil ----------
         ImVec2 sisa = ImGui::GetContentRegionAvail();
         if (media.ada()) {
             ImGui::PushFont(fontTebal);
@@ -330,7 +310,6 @@ int main() {
 
         ImGui::End();
 
-        // ---------- gambar ----------
         ImGui::Render();
         int w = 0, h = 0;
         glfwGetFramebufferSize(window, &w, &h);
