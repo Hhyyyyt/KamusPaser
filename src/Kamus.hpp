@@ -14,7 +14,6 @@ inline const char *namaArah(Arah a) {
     return a == Arah::INDONESIA_PASER ? "Indonesia -> Paser" : "Paser -> Indonesia";
 }
 
-// ---------- fungsi bantu string ----------
 inline std::string trim(const std::string &s) {
     size_t a = 0, b = s.size();
     while (a < b && std::isspace(static_cast<unsigned char>(s[a]))) ++a;
@@ -27,7 +26,6 @@ inline std::string lower(std::string s) {
     return s;
 }
 
-// Rapikan input: trim, huruf kecil, spasi ganda jadi satu.
 inline std::string normalisasi(const std::string &s) {
     std::string out;
     bool spasi = false;
@@ -45,13 +43,13 @@ inline std::string normalisasi(const std::string &s) {
 
 struct HasilTerjemah {
     std::string teks;
-    std::vector<std::string> catatan; // padanan lain untuk kata yang punya banyak arti
+    std::vector<std::string> catatan;
     int tidakDitemukan = 0;
 };
 
 class Kamus {
 public:
-    // ---------- muat data ----------
+ 
     bool muat(const std::string &path) {
         std::ifstream in(path);
         if (!in) return false;
@@ -62,13 +60,13 @@ public:
         while (std::getline(in, line)) {
             if (barisPertama && line.size() >= 3 && static_cast<unsigned char>(line[0]) == 0xEF &&
                 static_cast<unsigned char>(line[1]) == 0xBB && static_cast<unsigned char>(line[2]) == 0xBF)
-                line = line.substr(3); // buang BOM
-            line = trim(line);         // sekaligus membuang '\r' dari file CRLF
+                line = line.substr(3); 
+            line = trim(line);  
             if (line.empty()) continue;
 
             if (barisPertama) {
                 barisPertama = false;
-                if (lower(line).rfind("indonesia", 0) == 0) continue; // header
+                if (lower(line).rfind("indonesia", 0) == 0) continue;
             }
 
             size_t koma = line.find(',');
@@ -81,8 +79,6 @@ public:
         return pasangan_ > 0;
     }
 
-    // Tambah kata saat program berjalan, sekaligus disimpan ke CSV.
-    // Return: 1 = berhasil, 0 = sudah ada, -1 = tersimpan di memori tapi gagal tulis file.
     int tambah(const std::string &indoMentah, const std::string &paserMentah) {
         std::string indo = normalisasi(indoMentah);
         std::string paser = normalisasi(paserMentah);
@@ -98,14 +94,10 @@ public:
         return 1;
     }
 
-    // ---------- pencarian ----------
     const RedBlackTree &pohon(Arah a) const {
         return a == Arah::INDONESIA_PASER ? indo_ : paser_;
     }
 
-    // ---------- terjemahan ----------
-    // Mencocokkan frasa terpanjang lebih dulu (maks. MAKS_FRASA kata),
-    // supaya entri seperti "telapak tangan" atau "di mana" tidak terpecah.
     HasilTerjemah terjemah(const std::string &teks, Arah arah) const {
         const RedBlackTree &tree = pohon(arah);
         std::vector<Token> tok = tokenisasi(teks);
@@ -113,7 +105,7 @@ public:
 
         size_t i = 0;
         while (i < tok.size()) {
-            if (tok[i].core.empty()) { // hanya tanda baca
+            if (tok[i].core.empty()) {
                 hasil.teks += tok[i].lead + " ";
                 ++i;
                 continue;
@@ -197,7 +189,6 @@ private:
         return true;
     }
 
-    // Pecah per spasi, pisahkan tanda baca di depan/belakang tiap kata.
     static std::vector<Token> tokenisasi(const std::string &teks) {
         std::vector<Token> out;
         size_t i = 0;
@@ -213,7 +204,7 @@ private:
             while (b > a && !std::isalnum(static_cast<unsigned char>(w[b - 1]))) --b;
 
             Token t;
-            if (a == b) { // semua tanda baca
+            if (a == b) { 
                 t.lead = w;
             } else {
                 t.lead = w.substr(0, a);
@@ -226,7 +217,6 @@ private:
         return out;
     }
 
-    // Frasa tidak boleh melintasi tanda baca (mis. "ibu, jari").
     static bool spanValid(const std::vector<Token> &tok, size_t i, size_t n) {
         for (size_t k = 0; k < n; ++k) {
             if (tok[i + k].core.empty()) return false;
