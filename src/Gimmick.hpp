@@ -14,11 +14,9 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
-#include <shellapi.h> // ShellExecuteA
+#include <shellapi.h> 
 #endif
 
-// Easter egg: kata tertentu membuka gambar/video (seperti proyek Kamus lama).
-// Pemetaan kata -> file disimpan di Red-Black Tree, dimuat dari data/gimmick.csv.
 class Gimmick {
 public:
     bool muat(const std::string &path) {
@@ -29,7 +27,7 @@ public:
         while (std::getline(in, line)) {
             if (pertama) {
                 pertama = false;
-                // Buang BOM UTF-8 (Notepad lama menambahkannya di awal file)
+          
                 if (line.size() >= 3 &&
                     static_cast<unsigned char>(line[0]) == 0xEF &&
                     static_cast<unsigned char>(line[1]) == 0xBB &&
@@ -38,7 +36,7 @@ public:
             }
             line = trim(line);
             if (line.empty()) continue;
-            if (lower(line).rfind("kata", 0) == 0) continue; // baris header
+            if (lower(line).rfind("kata", 0) == 0) continue; 
             size_t koma = line.find(',');
             if (koma == std::string::npos) continue;
             std::string kata = normalisasi(line.substr(0, koma));
@@ -48,21 +46,15 @@ public:
         return tree_.size() > 0;
     }
 
-    // Path file gimmick untuk teks ini ("" jika bukan kata pemicu).
-    // Dipakai GUI untuk menampilkan gambar/video langsung di dalam jendela.
     std::string file(const std::string &teks) const {
         const RBNode *n = tree_.find(normalisasi(teks));
         return n ? n->values[0] : "";
     }
 
-    // Versi sadar-arah: selain teks yang diketik, pada arah Paser -> Indonesia
-    // hasil terjemahannya juga dicek. Jadi mengetik kata Paser yang artinya
-    // kata pemicu (mis. "using" = kucing) ikut memunculkan gimmick.
     std::string file(const Kamus &kamus, Arah arah, const std::string &teks) const {
-        std::string f = file(teks); // kata pemicu diketik langsung (berlaku di kedua arah)
+        std::string f = file(teks); 
         if (!f.empty() || arah != Arah::PASER_INDONESIA) return f;
 
-        // Kata/frasa Paser ada di kamus: cek semua padanan Indonesianya.
         const RBNode *node = kamus.pohon(arah).find(normalisasi(teks));
         if (node) {
             for (const std::string &v : node->values) {
@@ -71,16 +63,13 @@ public:
             }
             return "";
         }
-        // Bukan entri tunggal: cek hasil terjemahan, tanpa tanda baca di ujung (mis. "using.").
+      
         std::string t = trim(kamus.terjemah(teks, arah).teks);
         while (!t.empty() && !std::isalnum(static_cast<unsigned char>(t.back()))) t.pop_back();
         while (!t.empty() && !std::isalnum(static_cast<unsigned char>(t.front()))) t.erase(t.begin());
         return file(t);
     }
 
-    // Jika teks persis sama dengan kata pemicu, buka filenya (dipakai versi CLI).
-    // Return: pesan status ("" jika bukan kata pemicu). Pesan ikut dicetak ke
-    // terminal bila cetak = true (dipakai versi CLI); versi GUI memakai cetak = false.
     std::string jalankan(const std::string &teks, bool cetak = true) const {
         const RBNode *n = tree_.find(normalisasi(teks));
         if (!n) return "";
@@ -89,7 +78,6 @@ public:
         return pesan;
     }
 
-    // Sama seperti jalankan() di atas, tapi sadar-arah (lihat file(kamus, arah, teks)).
     std::string jalankan(const Kamus &kamus, Arah arah, const std::string &teks, bool cetak = true) const {
         std::string f = file(kamus, arah, teks);
         if (f.empty()) return "";
@@ -106,7 +94,7 @@ private:
         if (!cek) return "file tidak ditemukan: " + file;
 
 #if defined(_WIN32)
-        // Native Windows (MSYS2 UCRT64 / MinGW): panggil API Windows langsung.
+    
         std::string w = file;
         for (char &c : w) if (c == '/') c = '\\';
         HINSTANCE r = ShellExecuteA(nullptr, "open", w.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
