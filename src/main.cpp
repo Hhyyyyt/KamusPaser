@@ -146,9 +146,18 @@ int main(int argc, char *argv[]) {
         return 1;
     }
 
-    Gimmick gimmick; // opsional: kalau file tidak ada, program tetap jalan
-    for (const char *p : {"data/gimmick.csv", "../data/gimmick.csv", "gimmick.csv"})
-        if (gimmick.muat(p)) break;
+        Gimmick gimmick;
+    bool gimmickOk = false;
+    for (const char *p : {"data/gimmick.csv", "../data/gimmick.csv", "gimmick.csv"}) {
+        if (gimmick.muat(p)) {
+            gimmickOk = true;
+            cout << "Gimmick dimuat dari: " << p << "\n";
+            break;
+        }
+    }
+    if (!gimmickOk)
+        cout << "Peringatan: data/gimmick.csv tidak ditemukan. Gimmick dinonaktifkan.\n"
+             << "Jalankan program dari folder proyek.\n";
 
     Arah arah = Arah::INDONESIA_PASER;
     string pilihan;

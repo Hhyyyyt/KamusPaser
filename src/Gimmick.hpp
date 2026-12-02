@@ -9,6 +9,14 @@
 #include "Kamus.hpp"
 #include "RedBlackTree.hpp"
 
+#if defined(_WIN32)
+#ifndef NOMINMAX
+#define NOMINMAX
+#endif
+#include <windows.h>
+#include <shellapi.h> // ShellExecuteA
+#endif
+
 // Easter egg: kata tertentu membuka gambar/video (seperti proyek Kamus lama).
 // Pemetaan kata -> file disimpan di Red-Black Tree, dimuat dari data/gimmick.csv.
 class Gimmick {
@@ -19,12 +27,18 @@ public:
         std::string line;
         bool pertama = true;
         while (std::getline(in, line)) {
-            line = trim(line);
-            if (line.empty()) continue;
             if (pertama) {
                 pertama = false;
-                if (lower(line).rfind("kata", 0) == 0) continue; // header
+                // Buang BOM UTF-8 (Notepad lama menambahkannya di awal file)
+                if (line.size() >= 3 &&
+                    static_cast<unsigned char>(line[0]) == 0xEF &&
+                    static_cast<unsigned char>(line[1]) == 0xBB &&
+                    static_cast<unsigned char>(line[2]) == 0xBF)
+                    line = line.substr(3);
             }
+            line = trim(line);
+            if (line.empty()) continue;
+            if (lower(line).rfind("kata", 0) == 0) continue; // baris header
             size_t koma = line.find(',');
             if (koma == std::string::npos) continue;
             std::string kata = normalisasi(line.substr(0, koma));
@@ -52,21 +66,28 @@ private:
         }
         std::cout << "  [gimmick] membuka " << file << "\n";
 
+#if defined(_WIN32)
+        // Native Windows (MSYS2 UCRT64 / MinGW): panggil API Windows langsung.
+        std::string w = file;
+        for (char &c : w) if (c == '/') c = '\\';
+        HINSTANCE r = ShellExecuteA(nullptr, "open", w.c_str(), nullptr, nullptr, SW_SHOWNORMAL);
+        if (reinterpret_cast<INT_PTR>(r) <= 32)
+            std::cout << "  [gimmick] gagal membuka file, buka manual: " << file << "\n";
+#else
+        int ret;
 #if defined(__CYGWIN__) || defined(__MSYS__)
         std::string w = file;
         for (char &c : w) if (c == '/') c = '\\';
         std::string cmd = "cmd.exe /c start \"\" \"" + w + "\"";
-#elif defined(_WIN32)
-        std::string w = file;
-        for (char &c : w) if (c == '/') c = '\\';
-        std::string cmd = "start \"\" \"" + w + "\"";
 #elif defined(__APPLE__)
         std::string cmd = "open \"" + file + "\" >/dev/null 2>&1 &";
 #else
         std::string cmd = "xdg-open \"" + file + "\" >/dev/null 2>&1 &";
 #endif
-        if (std::system(cmd.c_str()) != 0)
+        ret = std::system(cmd.c_str());
+        if (ret != 0)
             std::cout << "  [gimmick] gagal membuka file, buka manual: " << file << "\n";
+#endif
     }
 };
 
