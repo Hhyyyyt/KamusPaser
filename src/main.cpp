@@ -38,10 +38,8 @@ static void tampilMenu(Arah arah, const Kamus &k) {
          << " 2. Cari kata (semua padanan)\n"
          << " 3. Cari kata berawalan (prefix)\n"
          << " 4. Ganti arah terjemahan\n"
-         << " 5. Tambah kata baru\n"
-         << " 6. Daftar semua kata (urut abjad)\n"
-         << " 7. Lihat struktur Red-Black Tree\n"
-         << " 8. Statistik pohon\n"
+         << " 5. Lihat struktur Red-Black Tree\n"
+         << " 6. Statistik pohon\n"
          << " 0. Keluar\n"
          << "----------------------------------------------\n";
 }
@@ -95,45 +93,6 @@ static void menuPrefix(const Kamus &k, Arah arah) {
     }
     for (const RBNode *n : hasil) cout << "  " << n->key << " -> " << gabung(n->values) << "\n";
     if (hasil.size() == 30) cout << "  (ditampilkan 30 hasil pertama)\n";
-}
-
-static void menuTambah(Kamus &k) {
-    string indo, paser;
-    if (!bacaBaris("Kata Indonesia: ", indo)) return;
-    if (normalisasi(indo).empty()) {
-        cout << "  Dibatalkan.\n";
-        return;
-    }
-    if (!bacaBaris("Padanan Paser : ", paser)) return;
-    if (normalisasi(paser).empty()) {
-        cout << "  Dibatalkan.\n";
-        return;
-    }
-    if (indo.find(',') != string::npos || paser.find(',') != string::npos) {
-        cout << "  Tanda koma tidak boleh dipakai (format CSV).\n";
-        return;
-    }
-
-    int r = k.tambah(indo, paser);
-    if (r == 1)
-        cout << "  Tersimpan: " << normalisasi(indo) << " <-> " << normalisasi(paser) << "\n";
-    else if (r == 0)
-        cout << "  Pasangan itu sudah ada di kamus.\n";
-    else
-        cout << "  Masuk ke kamus (memori), tapi gagal menulis ke file CSV.\n";
-}
-
-static void menuDaftar(const Kamus &k, Arah arah) {
-    vector<const RBNode *> semua = k.pohon(arah).inOrder();
-    const size_t PER_HALAMAN = 25;
-    cout << "\nDaftar kata " << labelAsal(arah) << " (" << semua.size() << " kata)\n";
-    for (size_t i = 0; i < semua.size(); ++i) {
-        cout << "  " << semua[i]->key << " -> " << gabung(semua[i]->values) << "\n";
-        if ((i + 1) % PER_HALAMAN == 0 && i + 1 < semua.size()) {
-            string x;
-            if (!bacaBaris("-- Enter = lanjut, q = berhenti -- ", x) || trim(x) == "q") return;
-        }
-    }
 }
 
 static void menuStruktur(const Kamus &k, Arah arah) {
@@ -206,10 +165,8 @@ int main(int argc, char *argv[]) {
             arah = (arah == Arah::INDONESIA_PASER) ? Arah::PASER_INDONESIA : Arah::INDONESIA_PASER;
             cout << "  Arah sekarang: " << namaArah(arah) << "\n";
         }
-        else if (pilihan == "5") menuTambah(kamus);
-        else if (pilihan == "6") menuDaftar(kamus, arah);
-        else if (pilihan == "7") menuStruktur(kamus, arah);
-        else if (pilihan == "8") menuStatistik(kamus);
+        else if (pilihan == "5") menuStruktur(kamus, arah);
+        else if (pilihan == "6") menuStatistik(kamus);
         else if (pilihan == "0") break;
         else cout << "  Pilihan tidak dikenal.\n";
     }
