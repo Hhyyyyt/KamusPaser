@@ -6,8 +6,6 @@
 #include <string>
 #include <vector>
 
-// Node Red-Black Tree. Satu kunci bisa punya banyak padanan (values),
-// contoh: "kecil" -> {"alus", "idi"}.
 struct RBNode {
     std::string key;
     std::vector<std::string> values;
@@ -28,8 +26,6 @@ public:
 
     int size() const { return size_; }
 
-    // Return true jika pasangan (key, value) baru ditambahkan.
-    // Jika key sudah ada, value baru digabung ke daftar padanan.
     bool insert(const std::string &key, const std::string &value) {
         RBNode *parent = nullptr;
         RBNode *cur = root_;
@@ -79,14 +75,12 @@ public:
         return nullptr;
     }
 
-    // Kumpulkan semua node yang kuncinya berawalan prefix (urut abjad).
     std::vector<const RBNode *> prefixSearch(const std::string &prefix, size_t limit) const {
         std::vector<const RBNode *> out;
         collectPrefix(root_, prefix, out, limit);
         return out;
     }
 
-    // Semua node secara in-order (urut abjad).
     std::vector<const RBNode *> inOrder() const {
         std::vector<const RBNode *> out;
         collectAll(root_, out);
@@ -95,15 +89,12 @@ public:
 
     int height() const { return heightOf(root_); }
 
-    // Cek sifat Red-Black: akar hitam, tidak ada merah-merah berurutan,
-    // dan jumlah node hitam sama di semua jalur.
     bool isValid() const {
         if (!root_) return true;
         if (root_->red) return false;
         return checkNode(root_) >= 0;
     }
 
-    // Cetak pohon (sisi kanan di atas). Hanya ASCII supaya aman di terminal MSYS.
     void printTree(int maxDepth) const {
         if (!root_) {
             std::cout << "(pohon kosong)\n";
@@ -160,7 +151,7 @@ private:
     void fixInsert(RBNode *z) {
         while (z != root_ && z->parent->red) {
             RBNode *p = z->parent;
-            RBNode *g = p->parent; // pasti ada: parent merah bukan akar
+            RBNode *g = p->parent; 
             if (p == g->left) {
                 RBNode *uncle = g->right;
                 if (uncle && uncle->red) {
