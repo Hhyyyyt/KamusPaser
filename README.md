@@ -52,10 +52,8 @@ Jalankan dari folder proyek agar `data/data.csv` terbaca. Path lain bisa diberik
 | 2 | Cari kata beserta semua padanannya, dengan saran jika tidak ketemu. |
 | 3 | Cari kata berawalan tertentu (prefix search). |
 | 4 | Ganti arah: Indonesia -> Paser atau Paser -> Indonesia. |
-| 5 | Tambah kata baru, langsung disimpan ke `data.csv`. |
-| 6 | Daftar semua kata urut abjad (traversal in-order). |
-| 7 | Tampilkan struktur pohon (`[R]` merah, `[B]` hitam). |
-| 8 | Statistik: jumlah kata, tinggi pohon, validasi sifat Red-Black. |
+| 5 | Tampilkan struktur pohon (`[R]` merah, `[B]` hitam). |
+| 6 | Statistik: jumlah kata, tinggi pohon, validasi sifat Red-Black. |
 
 ## Gimmick
 
