@@ -71,7 +71,7 @@ Di mode **Paser ke Indonesia**, gimmick juga muncul jika arti Indonesia dari kat
   ffmpeg -i input.mp4 -an -vf scale=640:-2 -c:v mpeg1video -b:v 1200k -f mpeg assets/nama.mpg
   ffmpeg -i input.mp4 -vn -ac 2 -ar 22050 assets/nama.wav   # suara (opsional)
   ```
-- Suara: file `.wav` dengan nama sama di folder yang sama (mis. `thankyou.mpg` + `thankyou.wav`), aktif di Windows.
+- Suara: file `.wav` dengan nama sama di folder yang sama (mis. `ombak.mpg` + `ombak.wav`), aktif di Windows.
 - Tambah gimmick baru: taruh file di `assets/` lalu tambah baris `kata,assets/namafile` di `data/gimmick.csv`.
 - Versi CLI (`make cli`) tetap membuka file dengan aplikasi bawaan sistem.
 
