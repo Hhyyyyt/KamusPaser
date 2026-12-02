@@ -1,13 +1,6 @@
 #ifndef MEDIA_HPP
 #define MEDIA_HPP
 
-// Penampil media di dalam jendela GUI (tanpa membuka aplikasi luar).
-//  - Gambar (.jpg .jpeg .png .bmp .gif) : dimuat dengan stb_image.
-//  - Video  (.mpg .mpeg, MPEG-1)         : didekode dengan pl_mpeg, diputar berulang.
-//    Suara (opsional): file .wav dengan nama sama di folder yang sama
-//    (mis. thankyou.mpg + thankyou.wav). Suara hanya aktif di Windows.
-// Semua frame diunggah ke satu tekstur OpenGL yang digambar oleh ImGui.
-
 #include <algorithm>
 #include <cstdint>
 #include <cstdio>
@@ -19,7 +12,7 @@
 #define NOMINMAX
 #endif
 #include <windows.h>
-#include <mmsystem.h> // PlaySoundA (butuh -lwinmm)
+#include <mmsystem.h> 
 #endif
 
 #include <GLFW/glfw3.h>
@@ -28,7 +21,6 @@
 #define GL_CLAMP_TO_EDGE 0x812F
 #endif
 
-// Library pihak ketiga: peringatan kompilernya dimatikan agar -Wall tetap bersih.
 #if defined(__GNUC__)
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wall"
@@ -58,7 +50,6 @@ class MediaView {
 public:
     ~MediaView() { tutup(); }
 
-    // Buka gambar/video. Return "" jika berhasil, selain itu pesan error.
     std::string buka(const std::string &file) {
         tutup();
         std::string ext = ekstensi(file);
@@ -87,12 +78,11 @@ public:
     int lebar() const { return w_; }
     int tinggi() const { return h_; }
 
-    // Panggil tiap frame: majukan video sebesar dt detik.
     void update(double dt) {
         if (!plm_) return;
-        if (dt > 0.1) dt = 0.1; // jendela sempat macet: jangan loncat jauh
+        if (dt > 0.1) dt = 0.1; 
         plm_decode(plm_, dt);
-        if (plm_has_ended(plm_)) { // ulang dari awal, suara ikut diulang
+        if (plm_has_ended(plm_)) {
             plm_rewind(plm_);
             mulaiSuara();
         }
@@ -147,7 +137,7 @@ private:
     std::string bukaVideo(const std::string &file) {
         plm_ = plm_create_with_filename(file.c_str());
         if (!plm_) return "video tidak bisa dibuka: " + file;
-        plm_set_audio_enabled(plm_, 0); // suara diputar terpisah (lihat mulaiSuara)
+        plm_set_audio_enabled(plm_, 0); 
         int w = plm_get_width(plm_), h = plm_get_height(plm_);
         if (w <= 0 || h <= 0) {
             plm_destroy(plm_);
