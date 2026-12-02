@@ -63,7 +63,7 @@ Jalankan dari folder proyek agar `data/data.csv` dan `assets/` terbaca.
 Jika seluruh teks yang dicari sama dengan kata pemicu, gambar/video langsung tampil di area kosong GUI.
 Di mode **Paser ke Indonesia**, gimmick juga muncul jika arti Indonesia dari kata Paser yang diketik adalah kata pemicu
 (mis. `using` = kucing, `bungang` / `oal` = bodoh). Kata pemicu:
-`monyet`, `paman`, `anjing`, `kucing`, `dua`.
+`bodoh`, `monyet`, `paman`, `anjing`, `kucing`, `dua`.
 
 - Gambar: `.jpg .jpeg .png .bmp .gif`.
 - Video: harus **MPEG-1 (.mpg)** karena didekode langsung di dalam program. Konversi dari mp4 dengan ffmpeg:
