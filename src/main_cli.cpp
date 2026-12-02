@@ -9,7 +9,7 @@ using namespace std;
 
 static bool bacaBaris(const string &prompt, string &out) {
     cout << prompt;
-    if (!getline(cin, out)) return false; // EOF (Ctrl+D / Ctrl+Z)
+    if (!getline(cin, out)) return false; 
     if (!out.empty() && out.back() == '\r') out.pop_back();
     return true;
 }
